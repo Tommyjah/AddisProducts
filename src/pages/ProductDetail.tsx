@@ -8,6 +8,7 @@ import { useLanguage } from '../contexts/LanguageContext'
 import { useAuth } from '../contexts/AuthContext'
 import type { Product, Review, VoteState } from '../types'
 import { Avatar } from '../components/common/Avatar'
+import { ProductDetailSEO } from '../components/SEO/PageSEO'
 
 export function ProductDetail() {
   const { id } = useParams<{ id: string }>()
@@ -139,12 +140,14 @@ export function ProductDetail() {
   const gallery = product.galleryUrls?.length ? product.galleryUrls : [product.image]
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Link
-          to="/products"
-          className="inline-flex items-center space-x-2 text-slate-300 hover:text-cyan-400 transition-colors mb-8"
-        >
+    <>
+      <ProductDetailSEO productName={title} />
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Link
+            to="/products"
+            className="inline-flex items-center space-x-2 text-slate-300 hover:text-cyan-400 transition-colors mb-8"
+          >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Products</span>
         </Link>
@@ -353,5 +356,6 @@ export function ProductDetail() {
         </div>
       </div>
     </div>
+  </>
   )
 }

@@ -7,6 +7,7 @@ import { fetchProducts, voteProduct } from '../lib/ProductClient'
 import { useLanguage } from '../contexts/LanguageContext'
 import { useAuth } from '../contexts/AuthContext'
 import type { Product, VoteState } from '../types'
+import { ProductsSEO } from '../components/SEO/PageSEO'
 
 export function Products() {
   const { t } = useLanguage()
@@ -95,7 +96,9 @@ export function Products() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
+    <>
+      <ProductsSEO />
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">
@@ -231,5 +234,6 @@ export function Products() {
         )}
       </div>
     </div>
+  </>
   )
 }

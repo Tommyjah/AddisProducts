@@ -5,6 +5,7 @@ import { useLanguage } from '../contexts/LanguageContext'
 import { useAuth } from '../contexts/AuthContext'
 import type { GovernmentProposal } from '../types'
 import { Avatar } from '../components/common/Avatar'
+import { GovernmentSEO } from '../components/SEO/PageSEO'
 
 export function Government() {
   const { t } = useLanguage()
@@ -45,7 +46,9 @@ export function Government() {
   })
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
+    <>
+      <GovernmentSEO />
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between mb-8">
           <div>
@@ -197,5 +200,6 @@ export function Government() {
         </div>
       </div>
     </div>
+  </>
   )
 }

@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Upload, X, Plus, DollarSign, Clock, FileText, Building, Users, Shield, Zap } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { GovernmentSubmitSEO } from '../components/SEO/PageSEO';
 
 export function GovernmentSubmit() {
   useEffect(() => {
@@ -845,7 +846,9 @@ export function GovernmentSubmit() {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
+    <>
+      <GovernmentSubmitSEO />
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Back Button */}
         <button
@@ -918,5 +921,6 @@ export function GovernmentSubmit() {
         </form>
       </div>
     </div>
+  </>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Shield, Eye, Lock, Users, Database, Globe, AlertTriangle, Mail } from 'lucide-react';
+import { PrivacySEO } from '../components/SEO/PageSEO';
 
 export function Privacy() {
   useEffect(() => {
@@ -7,7 +8,9 @@ export function Privacy() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
+    <>
+      <PrivacySEO />
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center mb-12">
@@ -258,5 +261,6 @@ export function Privacy() {
         </div>
       </div>
     </div>
+  </>
   );
 }

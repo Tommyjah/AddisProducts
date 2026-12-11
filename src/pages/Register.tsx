@@ -4,6 +4,7 @@ import { Github, Mail } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { supabase } from '../lib/supabase';
+import { RegisterSEO } from '../components/SEO/PageSEO';
 
 export function Register() {
   const { user, isLoading, loginWithGoogle, loginWithGitHub } = useAuth();
@@ -92,7 +93,9 @@ export function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <>
+      <RegisterSEO />
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
           <div className="flex items-center justify-center space-x-2 mb-6">
@@ -224,5 +227,6 @@ export function Register() {
         </div>
       </div>
     </div>
+  </>
   );
 }

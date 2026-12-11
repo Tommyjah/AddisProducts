@@ -7,6 +7,7 @@ import { fetchProducts, voteProduct } from '../lib/ProductClient'
 import { useLanguage } from '../contexts/LanguageContext'
 import { useAuth } from '../contexts/AuthContext'
 import type { Product, VoteState } from '../types'
+import { HomeSEO } from '../components/SEO/PageSEO'
 
 export function Home() {
   const { t } = useLanguage()
@@ -58,7 +59,9 @@ export function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+    <>
+      <HomeSEO />
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
       <section className="py-20 relative overflow-hidden">
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-cyan-500/20 to-purple-500/20 rounded-full blur-3xl animate-pulse"></div>
@@ -209,5 +212,6 @@ export function Home() {
         </div>
       </section>
     </div>
+  </>
   )
 }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useEffect } from 'react';
 import { Mail, Phone, MapPin, Send, MessageCircle, Users, Building } from 'lucide-react';
+import { ContactSEO } from '../components/SEO/PageSEO';
 
 export function Contact() {
   useEffect(() => {
@@ -52,7 +53,9 @@ export function Contact() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
+    <>
+      <ContactSEO />
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center mb-16">
@@ -299,5 +302,6 @@ export function Contact() {
         </div>
       </div>
     </div>
+  </>
   );
 }

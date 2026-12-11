@@ -3,6 +3,7 @@ import { useNavigate, Navigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { createProduct, uploadImage } from '../lib/ProductClient'
 import type { ProductInput } from '../types'
+import { SubmitSEO } from '../components/SEO/PageSEO'
 
 export function Submit() {
   const { user } = useAuth()
@@ -117,7 +118,9 @@ export function Submit() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
+    <>
+      <SubmitSEO />
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent mb-4">
@@ -290,5 +293,6 @@ export function Submit() {
         </form>
       </div>
     </div>
+  </>
   )
 }

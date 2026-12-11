@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { AuthCallbackSEO } from '../components/SEO/PageSEO';
 
 export function AuthCallback() {
   const navigate = useNavigate();
@@ -55,11 +56,14 @@ export function AuthCallback() {
   }, [navigate]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <>
+      <AuthCallbackSEO />
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
       <div className="text-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-500 mx-auto mb-4" />
-        <p className="text-slate-600">Signing you in...</p>
+        <p className="text-slate-600">Signing you in...        </p>
       </div>
     </div>
+  </>
   );
 }

@@ -4,6 +4,7 @@ import { ArrowLeft, DollarSign, CreditCard, Wallet, Shield, Users, Target, Trend
 import { useAuth } from '../contexts/AuthContext'
 import { fetchProduct, createPledge, fetchPledges } from '../lib/ProductClient'
 import type { Product, Pledge } from '../types'
+import { PledgeSEO } from '../components/SEO/PageSEO'
 
 export function Pledge() {
   const { id } = useParams<{ id: string }>()
@@ -91,7 +92,9 @@ export function Pledge() {
   const fundingProgress = product.fundingGoal ? (product.currentFunding / product.fundingGoal) * 100 : 0
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
+    <>
+      <PledgeSEO />
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link to={`/products/${product.id}`} className="inline-flex items-center space-x-2 text-slate-300 hover:text-cyan-400 transition-colors mb-8">
           <ArrowLeft className="w-4 h-4" />
@@ -239,5 +242,6 @@ export function Pledge() {
         </div>
       </div>
     </div>
+  </>
   )
 }

@@ -5,6 +5,7 @@ import { fetchGovernmentProposals } from '../lib/ProductClient'
 import { useLanguage } from '../contexts/LanguageContext'
 import type { GovernmentProposal } from '../types'
 import { Avatar } from '../components/common/Avatar'
+import { GovernmentProposalDetailSEO } from '../components/SEO/PageSEO'
 
 export function GovernmentProposalDetail() {
   const { id } = useParams<{ id: string }>()
@@ -77,7 +78,9 @@ export function GovernmentProposalDetail() {
   ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
+    <>
+      <GovernmentProposalDetailSEO proposalTitle={proposal?.title || 'Government Proposal'} />
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link to="/government" className="inline-flex items-center space-x-2 text-slate-300 hover:text-emerald-400 transition-colors mb-8">
           <ArrowLeft className="w-4 h-4" />
@@ -340,5 +343,6 @@ export function GovernmentProposalDetail() {
         </div>
       </div>
     </div>
+  </>
   )
 }

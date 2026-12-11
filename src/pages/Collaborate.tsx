@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, Users, Github, Linkedin, MessageCircle, Code, Palette, Megaphone, BarChart, Send, User, Star } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
+import { CollaborateSEO } from '../components/SEO/PageSEO';
 
 interface Product {
   id: string;
@@ -164,7 +165,9 @@ export function Collaborate() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
+    <>
+      <CollaborateSEO />
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link
           to={`/products/${product.id}`}
@@ -412,5 +415,6 @@ export function Collaborate() {
         </div>
       </div>
     </div>
+  </>
   );
 }

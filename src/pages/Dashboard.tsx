@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase';
 import { ProfileEditModal } from '../components/Dashboard/ProfileEditModal';
 import { ProjectForm } from '../components/Dashboard/ProjectForm';
 import { Avatar } from '../components/common/Avatar';
+import { DashboardSEO } from '../components/SEO/PageSEO';
 
 interface Project {
   id: string;
@@ -107,7 +108,9 @@ export function Dashboard() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100">
+    <>
+      <DashboardSEO />
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-1">
@@ -285,5 +288,6 @@ export function Dashboard() {
         onSave={handleProjectSave}
       />
     </div>
+  </>
   );
 }

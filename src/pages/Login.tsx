@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Github, Mail } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
+import { LoginSEO } from '../components/SEO/PageSEO';
 
 export function Login() {
   const { user, login, loginWithGoogle, loginWithGitHub, isLoading } = useAuth();
@@ -29,7 +30,9 @@ export function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <>
+      <LoginSEO />
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
         {/* Header */}
         <div className="text-center">
@@ -130,5 +133,6 @@ export function Login() {
         </div>
       </div>
     </div>
+  </>
   );
 }

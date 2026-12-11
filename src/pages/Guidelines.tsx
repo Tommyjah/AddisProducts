@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { BookOpen, CheckCircle, AlertTriangle, Users, FileText, Shield, Target, Lightbulb } from 'lucide-react';
+import { GuidelinesSEO } from '../components/SEO/PageSEO';
 
 export function Guidelines() {
   useEffect(() => {
@@ -7,7 +8,9 @@ export function Guidelines() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
+    <>
+      <GuidelinesSEO />
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center mb-12">
@@ -322,10 +325,10 @@ export function Guidelines() {
                 Contact Form
               </a>
             </div>
-          </div>
-
+            </div>
         </div>
       </div>
     </div>
+  </>
   );
 }

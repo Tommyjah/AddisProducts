@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Users, Target, Award, Globe, Heart, Code, Lightbulb, Shield } from 'lucide-react';
+import { AboutSEO } from '../components/SEO/PageSEO';
 
 export function About() {
   useEffect(() => {
@@ -8,7 +9,9 @@ export function About() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
+    <>
+      <AboutSEO />
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 py-8">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Hero Section */}
         <div className="text-center mb-16">
@@ -177,5 +180,6 @@ export function About() {
         </div>
       </div>
     </div>
+  </>
   );
 }
