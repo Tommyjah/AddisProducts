@@ -34,20 +34,12 @@ function getOAuthRedirectUrl(): string {
   return `${baseUrl}/auth/callback`
 }
 
-async function upsertUser(userId: string, email?: string): Promise<UserProfile | null> {
-  const payload: UserProfilePayload = {
-    id: userId,
-    full_name: 'User',
-    email: email || null,
-    role: 'regular',
-    bio: '',
-    avatar_url: '',
-    github_username: '',
-    twitter_username: '',
-    linkedin_url: '',
-    website_url: '',
-  }
+interface UserMetadata {
+  full_name?: string
+  avatar_url?: string
+}
 
+async function upsertUser(userId: string, email?: string, metadata?: UserMetadata): Promise<UserProfile | null> {
   try {
     const { data: existing } = await supabase
       .from('users')
@@ -55,7 +47,38 @@ async function upsertUser(userId: string, email?: string): Promise<UserProfile |
       .eq('id', userId)
       .maybeSingle()
 
-    if (existing) return existing as UserProfile
+    if (existing) {
+      const updatePayload: Partial<UserProfilePayload> = {}
+      if (metadata?.full_name && !existing.full_name) {
+        updatePayload.full_name = metadata.full_name
+      }
+      if (metadata?.avatar_url && !existing.avatar_url) {
+        updatePayload.avatar_url = metadata.avatar_url
+      }
+      if (Object.keys(updatePayload).length > 0) {
+        const { error } = await supabase
+          .from('users')
+          .update(updatePayload as never)
+          .eq('id', userId)
+        if (error) {
+          console.error('Error updating user profile:', error)
+        }
+      }
+      return existing as UserProfile
+    }
+
+    const payload: UserProfilePayload = {
+      id: userId,
+      full_name: metadata?.full_name || 'User',
+      email: email || null,
+      role: 'regular',
+      bio: '',
+      avatar_url: metadata?.avatar_url || '',
+      github_username: '',
+      twitter_username: '',
+      linkedin_url: '',
+      website_url: '',
+    }
 
     const { error } = await supabase.from('users').insert([payload] as never)
 
@@ -98,8 +121,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
-  const loadUser = useCallback(async (userId: string, email?: string) => {
-    const record = await upsertUser(userId, email)
+  const loadUser = useCallback(async (userId: string, email?: string, metadata?: UserMetadata) => {
+    const record = await upsertUser(userId, email, metadata)
     if (record) {
       setProfile(record)
       setUser(buildUser(record, email))
@@ -107,9 +130,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.warn('Could not load or create user profile, using auth data only')
       setUser({
         id: userId,
-        name: 'User',
+        name: metadata?.full_name || 'User',
         email: email || '',
-        avatar: '',
+        avatar: metadata?.avatar_url || '',
         role: 'regular',
         bio: '',
         github: '',
@@ -127,7 +150,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (data.session?.user) {
           const userId = data.session.user.id
           const email = data.session.user.email
-          await loadUser(userId, email)
+          const metadata = {
+            full_name: data.session.user.user_metadata?.full_name || data.session.user.user_metadata?.name,
+            avatar_url: data.session.user.user_metadata?.avatar_url || data.session.user.user_metadata?.picture,
+          }
+          await loadUser(userId, email, metadata)
         }
       } catch (error) {
         console.error('Error initializing auth:', error)
@@ -143,7 +170,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (session?.user) {
           const userId = session.user.id
           const email = session.user.email
-          await loadUser(userId, email)
+          const metadata = {
+            full_name: session.user.user_metadata?.full_name || session.user.user_metadata?.name,
+            avatar_url: session.user.user_metadata?.avatar_url || session.user.user_metadata?.picture,
+          }
+          await loadUser(userId, email, metadata)
         } else {
           setUser(null)
           setProfile(null)
@@ -168,9 +199,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (error) throw error
 
-      if (data.user) {
-        await loadUser(data.user.id, data.user.email)
-      }
+if (data.user) {
+          const metadata = {
+            full_name: data.user.user_metadata?.full_name || data.user.user_metadata?.name,
+            avatar_url: data.user.user_metadata?.avatar_url || data.user.user_metadata?.picture,
+          }
+          await loadUser(data.user.id, data.user.email, metadata)
+        }
     } catch (error) {
       console.error('Login error:', error)
       throw error

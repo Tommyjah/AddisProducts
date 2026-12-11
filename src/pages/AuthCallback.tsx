@@ -26,6 +26,19 @@ export function AuthCallback() {
 
           if (data.session) {
             console.log('Auth callback: session created', data.session.user.email);
+            // Wait for session to be fully established in auth context
+            // by polling getSession until it returns the new session
+            let attempts = 0;
+            const maxAttempts = 10;
+            while (attempts < maxAttempts) {
+              const { data: { session: currentSession } } = await supabase.auth.getSession();
+              if (currentSession?.user?.id === data.session.user.id) {
+                console.log('Auth callback: session confirmed in auth context');
+                break;
+              }
+              await new Promise(resolve => setTimeout(resolve, 100));
+              attempts++;
+            }
             // Clear URL params before navigation
             window.history.replaceState(null, '', window.location.pathname);
             navigate(next);
@@ -64,6 +77,6 @@ export function AuthCallback() {
         <p className="text-slate-600">Signing you in...        </p>
       </div>
     </div>
-  </>
+    </>
   );
 }
