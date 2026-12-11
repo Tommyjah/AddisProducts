@@ -1,5 +1,16 @@
+@"
 node_modules/
-.env
-.env.local
 dist/
 *.tsbuildinfo
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Local launch & media assets
+brag-output/
+"@ | Set-Content -Path .gitignore -Encoding UTF8
+
+git rm --cached .env.local 2>$null
+git status

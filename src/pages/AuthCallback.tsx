@@ -8,16 +8,7 @@ export function AuthCallback() {
   useEffect(() => {
     const handleAuth = async () => {
       try {
-        // Check if we have a session
-        const { data: { session } } = await supabase.auth.getSession();
-
-        if (session?.user) {
-          console.log('Auth callback: session found', session.user.email);
-          navigate('/');
-          return;
-        }
-
-        // Try to exchange code for session (Google OAuth code flow)
+        // FIRST: Check for OAuth code parameter (from redirect)
         const urlParams = new URLSearchParams(window.location.search);
         const code = urlParams.get('code');
         const next = urlParams.get('next') || '/';
@@ -25,22 +16,34 @@ export function AuthCallback() {
         if (code) {
           console.log('Auth callback: exchanging code for session');
           const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-          
+
           if (error) {
             console.error('Auth callback: exchange error', error);
             navigate('/login?error=auth_failed');
             return;
           }
-          
+
           if (data.session) {
             console.log('Auth callback: session created', data.session.user.email);
+            // Clear URL params before navigation
+            window.history.replaceState(null, '', window.location.pathname);
             navigate(next);
             return;
           }
         }
 
-        // Clear URL params
-        window.history.replaceState(null, '', window.location.pathname);
+        // SECOND: Fall back to existing session check (for already-authenticated users)
+        const { data: { session } } = await supabase.auth.getSession();
+
+        if (session?.user) {
+          console.log('Auth callback: existing session found', session.user.email);
+          // Clear URL params before navigation
+          window.history.replaceState(null, '', window.location.pathname);
+          navigate('/');
+          return;
+        }
+
+        // No code, no session - auth failed
         navigate('/login?error=auth_failed');
       } catch (err) {
         console.error('Auth callback error:', err);

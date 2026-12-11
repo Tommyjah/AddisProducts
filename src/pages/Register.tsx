@@ -49,28 +49,21 @@ export function Register() {
       if (signUpError) throw signUpError;
 
       if (data.user) {
-        const tables = ['users', 'profiles']
-        let profileError: Error | null = null
+        // Create user profile in users table only (single authoritative source)
+        const { error } = await supabase
+          .from('users')
+          .insert([
+            {
+              id: data.user.id,
+              full_name: fullName,
+              email,
+              role: 'regular',
+              bio: '',
+              avatar_url: '',
+            },
+          ] as never);
 
-        for (const table of tables) {
-          const { error } = await supabase
-            .from(table)
-            .insert([
-              {
-                id: data.user.id,
-                full_name: fullName,
-                email,
-              },
-            ] as never)
-
-          if (!error) {
-            profileError = null
-            break
-          }
-          profileError = error
-        }
-
-        if (profileError) throw profileError
+        if (error) throw error;
 
         navigate('/login');
       }

@@ -16,7 +16,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
-interface UpsertProfilePayload {
+interface UserProfilePayload {
   id: string
   full_name: string
   email?: string | null
@@ -25,11 +25,17 @@ interface UpsertProfilePayload {
   avatar_url?: string
   github_username?: string
   twitter_username?: string
+  linkedin_url?: string
   website_url?: string
 }
 
+function getOAuthRedirectUrl(): string {
+  const baseUrl = import.meta.env.VITE_APP_URL || window.location.origin
+  return `${baseUrl}/auth/callback`
+}
+
 async function upsertUser(userId: string, email?: string): Promise<UserProfile | null> {
-  const payload: UpsertProfilePayload = {
+  const payload: UserProfilePayload = {
     id: userId,
     full_name: 'User',
     email: email || null,
@@ -38,38 +44,35 @@ async function upsertUser(userId: string, email?: string): Promise<UserProfile |
     avatar_url: '',
     github_username: '',
     twitter_username: '',
+    linkedin_url: '',
     website_url: '',
   }
 
-  const tables = ['users', 'profiles'] as const
+  try {
+    const { data: existing } = await supabase
+      .from('users')
+      .select('*')
+      .eq('id', userId)
+      .maybeSingle()
 
-  for (const table of tables) {
-    try {
-      const { data: existing } = await supabase
-        .from(table)
-        .select('*')
-        .eq('id', userId)
-        .maybeSingle()
+    if (existing) return existing as UserProfile
 
-      if (existing) return existing as UserProfile
+    const { error } = await supabase.from('users').insert([payload] as never)
 
-      const { error } = await supabase.from(table).insert([payload] as never)
-
-      if (error) {
-        console.error(`Error creating user record in ${table}:`, error)
-        continue
-      }
-
-      const { data: created } = await supabase
-        .from(table)
-        .select('*')
-        .eq('id', userId)
-        .maybeSingle()
-
-      if (created) return created as UserProfile
-    } catch (err) {
-      console.error(`Error upserting user in ${table}:`, err)
+    if (error) {
+      console.error('Error creating user record in users:', error)
+      return null
     }
+
+    const { data: created } = await supabase
+      .from('users')
+      .select('*')
+      .eq('id', userId)
+      .maybeSingle()
+
+    if (created) return created as UserProfile
+  } catch (err) {
+    console.error('Error upserting user in users:', err)
   }
 
   return null
@@ -177,11 +180,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const loginWithGoogle = async () => {
+    setIsLoading(true)
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
+          redirectTo: getOAuthRedirectUrl(),
         },
       })
       if (error) {
@@ -197,11 +201,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const loginWithGitHub = async () => {
+    setIsLoading(true)
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'github',
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
+          redirectTo: getOAuthRedirectUrl(),
         },
       })
       if (error) {
@@ -234,42 +239,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       if (!user) throw new Error('No user logged in')
 
-      const tables = ['users', 'profiles'] as const
-      let lastError: Error | null = null
+      const { error } = await supabase
+        .from('users')
+        .update({
+          full_name: data.full_name,
+          avatar_url: data.avatar_url,
+          bio: data.bio,
+          github_username: data.github_username,
+          twitter_username: data.twitter_username,
+          linkedin_url: data.linkedin_url,
+          website_url: data.website_url,
+          updated_at: new Date().toISOString(),
+        } as never)
+        .eq('id', user.id)
 
-      for (const table of tables) {
-        const { error } = await supabase
-          .from(table)
-          .update({
-            full_name: data.full_name,
-            avatar_url: data.avatar_url,
-            bio: data.bio,
-            github_username: data.github_username,
-            twitter_username: data.twitter_username,
-            website_url: data.website_url,
-            updated_at: new Date().toISOString(),
-          } as never)
-          .eq('id', user.id)
+      if (error) throw error
 
-        if (!error) {
-          const updated = { ...profile, ...data } as UserProfile
-          setProfile(updated)
-          setUser({
-            ...user,
-            name: data.full_name || user.name,
-            avatar: data.avatar_url || user.avatar,
-            bio: data.bio || user.bio,
-            github: data.github_username || user.github,
-            twitter: data.twitter_username || user.twitter,
-            website: data.website_url || user.website,
-          })
-          return
-        }
-
-        lastError = error as Error
-      }
-
-      throw lastError || new Error('Failed to update profile')
+      const updated = { ...profile, ...data } as UserProfile
+      setProfile(updated)
+      setUser({
+        ...user,
+        name: data.full_name || user.name,
+        avatar: data.avatar_url || user.avatar,
+        bio: data.bio || user.bio,
+        github: data.github_username || user.github,
+        twitter: data.twitter_username || user.twitter,
+        website: data.website_url || user.website,
+      })
     } catch (error) {
       console.error('Update profile error:', error)
       throw error
